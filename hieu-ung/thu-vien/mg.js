@@ -220,14 +220,16 @@ Every call returns its root element (transitions on the stage return the stage).
         tl.to(dim, { autoAlpha: 0, duration: 0.3, immediateRender: false }, at + dur - 0.3);
         tl.set(n, { autoAlpha: 1 }, at);
         if (kicker) { const k = txt("mg-ty-k", n, kicker); k.style.color = col(accent, "#ffd400"); tl.fromTo(k, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, immediateRender: false }, at + 0.05); }
-        // letters typed one by one with a block cursor, then a marker swipe behind the last line
-        const total = L.reduce((s, l) => s + Array.from(l).length, 0);
+        // Reveal complete graphemes: splitting code points separates Indic vowel signs and conjuncts.
+        const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+        const glyphs = L.map(l => Array.from(segmenter.segment(String(l).normalize("NFC")), part => part.segment));
+        const total = glyphs.reduce((s, line) => s + line.length, 0);
         const step = Math.min(0.055, 1.1 / Math.max(1, total));
         let t = at + 0.2, last = null, lastRow = null;
         L.forEach((l, i) => {
           const row = el("mg-ty-r mg-tf", n); row.style.fontSize = fitSize(l, 128, 900) + "px"; row.style.color = col(color, "#fff");
           const mk = el("mg-ty-mk", row); mk.style.background = col(i === L.length - 1 ? accent : panel, "#ffd400"); gsap.set(mk, { scaleX: 0, transformOrigin: "0% 50%" });
-          Array.from(String(l).normalize("NFC")).forEach((c) => {
+          glyphs[i].forEach((c) => {
             const s = txt("mg-ty-c", row, c === " " ? " " : c); gsap.set(s, { autoAlpha: 0 });
             tl.set(s, { autoAlpha: 1 }, t); t += step; last = s;
           });
