@@ -54,6 +54,15 @@ class IntroTypeGraphemes(unittest.TestCase):
         self.check(["Hi all"], list("Hi all"),
                    [0.2 + i * 0.055 for i in range(6)])
 
+    def test_hindi_shop_name_long_word_and_mixed_units(self):
+        self.check(["आनंद रसोई", "पारंपरिक चावल ५०० g"],
+                   ["आ", "नं", "द", " ", "र", "सो", "ई",
+                    "पा", "रं", "प", "रि", "क", " ", "चा", "व", "ल",
+                    " ", "५", "०", "०", " ", "g"])
+
+    def test_hindi_nukta_and_conjuncts(self):
+        self.check(["कक्षा में पढ़ाई"], ["क", "क्षा", " ", "में", " ", "प", "ढ़ा", "ई"])
+
     def test_nfc_and_emoji_sequence(self):
         self.check(["Cafe\u0301 👩‍💻"], ["C", "a", "f", "é", " ", "👩‍💻"])
 
